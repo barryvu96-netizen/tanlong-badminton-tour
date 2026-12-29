@@ -1095,15 +1095,18 @@
     .tabs {
       margin-top: 8px;
       gap: 4px;
-      overflow-x: hidden;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1 1 0;
-      min-width: 0;
+      flex: 1 0 auto;
+      min-width: 76px;
       justify-content: center;
       min-height: 40px;
-      padding: 6px 4px;
-      font-size: 12px;
+      padding: 6px 8px;
+      font-size: 11.5px;
       gap: 3px;
     }
     .container {
@@ -1279,6 +1282,454 @@
     line-height: 1.4;
   }
 
+  /* ==================== DRAW / SPINNING WHEEL TAB ==================== */
+  .draw-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .draw-options {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .draw-round-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .draw-round-pill {
+    min-height: 36px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    background: #f1f5f9;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+
+  .draw-round-pill.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .draw-round-pill.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .draw-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 6px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .draw-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--navy);
+    cursor: pointer;
+  }
+
+  .draw-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .draw-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .wheel-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 14px 18px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eff6ff 62%, #dbeafe 100%);
+  }
+
+  .draw-banner {
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    border: 1.8px solid #93c5fd;
+    background: #eff6ff;
+    color: var(--navy);
+  }
+
+  .draw-banner.is-bye {
+    background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .draw-banner.is-pair {
+    background: linear-gradient(90deg, #eef2ff 0%, #e0e7ff 100%);
+    border-color: #6366f1;
+    color: #1e3a8a;
+  }
+
+  .draw-banner.is-done {
+    background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .draw-banner.is-warn {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  .draw-banner .sub-txt {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 2px;
+    opacity: 0.9;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 1;
+    margin: 4px auto 0;
+  }
+
+  .wheel-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    filter: drop-shadow(0 12px 26px rgba(11, 45, 107, 0.24));
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 17px solid transparent;
+    border-right: 17px solid transparent;
+    border-top: 34px solid #dc2626;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.32));
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .wheel-pointer::after {
+    content: "";
+    position: absolute;
+    top: -32px;
+    left: -9px;
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 18px solid #fde047;
+  }
+
+  .wheel-center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1e40af 0%, #0b2d6b 78%);
+    color: #fef08a;
+    border: 4px solid #fbbf24;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    box-shadow: 0 6px 18px rgba(11, 45, 107, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.28);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .wheel-center-btn:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  .wheel-center-btn:active:not(:disabled) {
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  .wheel-center-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  @keyframes drawPop {
+    0% { transform: scale(0.88); opacity: 0; }
+    65% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .draw-result-pop {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 14px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: var(--muted);
+  }
+
+  .draw-result-pop.show-pop {
+    animation: drawPop 0.35s ease;
+    background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  .draw-result-pop.show-bye {
+    animation: drawPop 0.35s ease;
+    background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .draw-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .draw-bye-slot {
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    font-weight: 800;
+    background: #eff6ff;
+    border: 1.8px dashed #3b82f6;
+    color: #1e3a8a;
+  }
+
+  .draw-bye-slot.active {
+    border-style: solid;
+    border-color: #f59e0b;
+    background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+    color: #92400e;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  }
+
+  .draw-bye-slot.done {
+    border-style: solid;
+    border-color: #2563eb;
+    background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+    color: #1e3a8a;
+  }
+
+  .draw-pair-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .draw-pair-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.6px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 13px;
+  }
+
+  .draw-pair-item.empty {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+
+  .draw-pair-item.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  .draw-pair-item.done {
+    border-color: #86efac;
+    background: #f0fdf4;
+  }
+
+  .draw-pair-idx {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: #e2e8f0;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .draw-pair-item.active .draw-pair-idx {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .draw-pair-item.done .draw-pair-idx {
+    background: #15803d;
+    color: #fff;
+  }
+
+  .draw-team-box {
+    min-width: 0;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    font-weight: 800;
+    color: #0f172a;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .draw-team-box.placeholder {
+    color: #94a3b8;
+    font-weight: 600;
+    font-style: italic;
+    border-style: dashed;
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  .draw-team-box.target {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    color: #b45309;
+    font-style: normal;
+  }
+
+  .draw-pair-rematch {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    font-weight: 700;
+    color: #b91c1c;
+    margin-top: -2px;
+  }
+
+  .draw-apply-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .draw-pool-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1.5px solid #e2e8f0;
+  }
+
+  .draw-pool-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .draw-pool-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pool-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1e3a8a;
+  }
+
+  .pool-chip.dimmed {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #94a3b8;
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 640px) {
+    .wheel-center-btn {
+      width: 64px;
+      height: 64px;
+      font-size: 12px;
+      border-width: 3px;
+    }
+    .draw-pair-item {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      text-align: center;
+    }
+    .draw-pair-item .vs-mini {
+      display: none;
+    }
+    .draw-pair-idx {
+      justify-self: start;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1316,6 +1767,7 @@
 
   <nav class="tabs">
     <button class="tab-btn admin-only" data-tab="setup" onclick="switchTab('setup')">① Thiết lập</button>
+    <button class="tab-btn admin-only" data-tab="draw" onclick="switchTab('draw')">🎡 Bốc thăm</button>
     <button class="tab-btn active" data-tab="matches" onclick="switchTab('matches')">🏸 Lịch &amp; Tỉ số</button>
     <button class="tab-btn" data-tab="standings" onclick="switchTab('standings')">🏆 BXH &amp; Zalo</button>
   </nav>
@@ -1395,6 +1847,7 @@
         <div class="card-title">🎯 Bốc thăm &amp; Xếp lịch Vòng 1</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-outline" onclick="randomizeR1Draft()">🎲 Xáo ngẫu nhiên 6 cặp</button>
+          <button class="btn btn-gold" onclick="openDrawTabForRound(1)">🎡 Quay vòng tròn Vòng 1</button>
           <button class="btn btn-green" onclick="startTournamentFromDraft()">✅ Bắt đầu giải &amp; Sang nhập tỉ số</button>
         </div>
       </div>
@@ -1404,6 +1857,63 @@
       </div>
       <div id="r1DraftGrid" class="r1-grid"></div>
       <div id="r1ByeBox"></div>
+    </div>
+  </section>
+
+  <!-- TAB DRAW: SPINNING WHEEL -->
+  <section id="tab-draw" class="panel">
+    <div class="card">
+      <div class="draw-topbar">
+        <div class="draw-round-pills" id="drawRoundTabs"></div>
+        <div class="draw-options">
+          <label class="draw-check" title="Khi bốc thăm Vòng 2–3, tự động lọc các đội đã gặp nhau ở vòng trước">
+            <input id="drawAvoidRematch" type="checkbox" checked onchange="toggleDrawOption('avoidRematch', this.checked)">
+            Tránh tái đấu (V2+)
+          </label>
+          <label class="draw-check" title="Khi số đội lẻ ở Vòng 2–3, ưu tiên lọc đội chưa từng nhận BYE">
+            <input id="drawAvoidRepeatBye" type="checkbox" checked onchange="toggleDrawOption('avoidRepeatBye', this.checked)">
+            Không lặp BYE (V2+)
+          </label>
+          <button id="drawSoundBtn" class="btn btn-outline btn-sm" onclick="toggleDrawSound()">🔊 Âm thanh: Bật</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="draw-layout">
+      <!-- WHEEL STAGE -->
+      <div class="card wheel-stage" style="margin-top:0;">
+        <div id="drawStageBanner" class="draw-banner"></div>
+
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="drawWheelCanvas"></canvas>
+          <button id="wheelCenterBtn" class="wheel-center-btn" onclick="spinDrawWheel(false)">QUAY</button>
+        </div>
+
+        <div id="drawResultPop" class="draw-result-pop">Bấm <b>QUAY</b> ở giữa vòng tròn hoặc nút bên dưới để bốc thăm!</div>
+
+        <div class="draw-controls">
+          <button id="drawSpinBtn" class="btn btn-gold" onclick="spinDrawWheel(false)">🎡 Quay chọn tiếp theo</button>
+          <button id="drawAutoPairBtn" class="btn btn-primary btn-sm" onclick="spinQuickPair()">⚡ Quay nhanh 1 cặp</button>
+          <button id="drawAutoAllBtn" class="btn btn-outline btn-sm" onclick="autoSpinRemaining()">⏩ Tự động quay hết</button>
+          <button id="drawUndoBtn" class="btn btn-outline btn-sm" onclick="undoDrawStep()">↩ Hoàn tác</button>
+          <button id="drawResetBtn" class="btn btn-danger-outline btn-sm" onclick="confirmResetDraw()">↺ Xóa lượt bốc</button>
+        </div>
+      </div>
+
+      <!-- DRAWN RESULTS -->
+      <div class="card" style="margin-top:0;">
+        <div class="card-header">
+          <div class="card-title" id="drawSummaryHeader">🎯 Kết quả bốc thăm Vòng 1</div>
+          <span class="note-muted" id="drawProgressText"></span>
+        </div>
+
+        <div id="drawByeSlot"></div>
+        <div id="drawPairsList" class="draw-pair-list"></div>
+        <div id="drawApplyBar" class="draw-apply-bar"></div>
+
+        <div class="draw-pool-section" id="drawPoolWrap"></div>
+      </div>
     </div>
   </section>
 
@@ -1696,7 +2206,7 @@ function syncAuthUI() {
       btn.textContent = '🔐 Đăng nhập BTC';
     }
   }
-  if (!isAdmin && state.activeTab === 'setup') {
+  if (!isAdmin && (state.activeTab === 'setup' || state.activeTab === 'draw')) {
     state.activeTab = 'matches';
   }
   updateSaveBadge();
@@ -2163,6 +2673,9 @@ function generateFinalRoundData() {
 function renderAll() {
   renderHeaderStatus();
   renderSetup();
+  if (state.activeTab === 'draw' && !drawState.spinning) {
+    renderDrawTab();
+  }
   renderMatchesTab();
   renderStandingsTab();
   syncTabButtons();
@@ -2178,13 +2691,14 @@ function syncTabButtons() {
 }
 
 function switchTab(tab) {
-  if (tab === 'setup' && !isAdmin) {
-    showToast('Vui lòng đăng nhập BTC để chỉnh thiết lập!', true);
+  if ((tab === 'setup' || tab === 'draw') && !isAdmin) {
+    showToast('Vui lòng đăng nhập BTC để chỉnh thiết lập & bốc thăm!', true);
     return;
   }
   state.activeTab = tab;
   saveState(true);
   syncTabButtons();
+  if (tab === 'draw') renderDrawTab();
   if (tab === 'matches') renderMatchesTab();
   if (tab === 'standings') renderStandingsTab();
 }
@@ -2717,8 +3231,10 @@ function renderNextRoundBox(cur) {
         <div class="preview-list">${pvHtml}</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${!nextExists
-            ? `<button class="btn ${allDone ? 'btn-green' : 'btn-gold'}" onclick="createNextRound(${nextNum})">⚡ ${allDone ? `Tạo lịch Vòng ${nextNum}` : `Tạo Vòng ${nextNum} ngay`}</button>`
+            ? `<button class="btn ${allDone ? 'btn-green' : 'btn-gold'}" onclick="createNextRound(${nextNum})">⚡ ${allDone ? `Tạo lịch Vòng ${nextNum}` : `Tạo Vòng ${nextNum} ngay`}</button>
+               <button class="btn btn-primary btn-sm" onclick="openDrawTabForRound(${nextNum})">🎡 Bốc thăm vòng tròn Vòng ${nextNum}</button>`
             : `<button class="btn btn-outline btn-sm" onclick="regenerateRound(${nextNum})">🔄 Cập nhật lại lịch Vòng ${nextNum}</button>
+               <button class="btn btn-primary btn-sm" onclick="openDrawTabForRound(${nextNum})">🎡 Bốc thăm lại Vòng ${nextNum}</button>
                <button class="btn btn-primary btn-sm" onclick="selectRound(${nextNum})">Sang Vòng ${nextNum} →</button>`
           }
           <button class="btn btn-outline btn-sm" onclick="copyCurrentScheduleZalo()">📋 Copy lịch vòng này</button>
@@ -3091,11 +3607,858 @@ function togglePresentMode() {
   const isP = document.body.classList.contains('present-mode');
   document.getElementById('presentBtn').textContent = isP ? '✕ Thoát trình chiếu' : '📺 Trình chiếu';
   if (isP) {
-    state.activeTab = 'standings';
-    syncTabButtons();
-    renderStandingsTab();
+    if (state.activeTab !== 'draw') {
+      state.activeTab = 'standings';
+      syncTabButtons();
+      renderStandingsTab();
+    } else {
+      syncTabButtons();
+      renderDrawTab();
+    }
   }
 }
+
+/* ==================== SPINNING WHEEL DRAW TAB ==================== */
+const WHEEL_COLORS = [
+  '#1d4ed8', '#ea580c', '#16a34a', '#7c3aed',
+  '#dc2626', '#0891b2', '#d97706', '#db2777',
+  '#4f46e5', '#0d9488', '#ca8a04', '#9333ea',
+  '#0284c7', '#65a30d'
+];
+
+const drawState = {
+  roundNum: 1,
+  avoidRematch: true,
+  avoidRepeatBye: true,
+  soundEnabled: true,
+  byeTeamId: null,
+  pairs: [], // [{ teamA, teamB | null }]
+  history: [],
+  spinning: false,
+  autoRunning: false,
+  angle: 0,
+  lastResult: null, // { text, isBye }
+  animId: null,
+  autoTimer: null,
+  wheelTeams: []
+};
+
+let drawAudioCtx = null;
+
+function ensureDrawAudio() {
+  if (!drawState.soundEnabled) return null;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!drawAudioCtx) drawAudioCtx = new AudioCtx();
+    if (drawAudioCtx.state === 'suspended') drawAudioCtx.resume().catch(() => {});
+    return drawAudioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playTickSound() {
+  const ctx = ensureDrawAudio();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(680 + Math.random() * 140, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+  } catch (e) {}
+}
+
+function playWinSound(isBye) {
+  const ctx = ensureDrawAudio();
+  if (!ctx) return;
+  try {
+    const notes = isBye ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = ctx.currentTime + i * 0.09;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  } catch (e) {}
+}
+
+function stopDrawAnimations() {
+  if (drawState.animId) {
+    cancelAnimationFrame(drawState.animId);
+    drawState.animId = null;
+  }
+  if (drawState.autoTimer) {
+    clearTimeout(drawState.autoTimer);
+    drawState.autoTimer = null;
+  }
+  drawState.spinning = false;
+  drawState.autoRunning = false;
+}
+
+function hasDrawProgress() {
+  return drawState.byeTeamId !== null || drawState.pairs.length > 0;
+}
+
+function resetDrawState(roundNum) {
+  stopDrawAnimations();
+  if (typeof roundNum === 'number') drawState.roundNum = roundNum;
+  drawState.byeTeamId = null;
+  drawState.pairs = [];
+  drawState.history = [];
+  drawState.lastResult = null;
+  drawState.angle = 0;
+  drawState.wheelTeams = [];
+}
+
+function openDrawTabForRound(roundNum) {
+  if (!isAdmin) {
+    showToast('Vui lòng đăng nhập BTC để bốc thăm!', true);
+    return;
+  }
+  if (drawState.roundNum !== roundNum && hasDrawProgress()) {
+    if (!confirm(`Bạn đang có kết quả bốc thăm dở ở Vòng ${drawState.roundNum}. Chuyển sang bốc thăm Vòng ${roundNum}?`)) return;
+  }
+  if (drawState.roundNum !== roundNum || !hasDrawProgress()) {
+    resetDrawState(roundNum);
+  }
+  switchTab('draw');
+}
+
+function selectDrawRound(roundNum) {
+  if (drawState.spinning) {
+    showToast('Đang quay, vui lòng chờ vòng quay dừng lại!', true);
+    return;
+  }
+  if (roundNum === drawState.roundNum) return;
+  if (roundNum > 1 && !state.rounds.some(r => r.number === roundNum - 1)) {
+    showToast(`Cần hoàn thành/tạo Vòng ${roundNum - 1} trước khi bốc thăm Vòng ${roundNum}!`, true);
+    return;
+  }
+  if (hasDrawProgress() && !confirm(`Chuyển sang Vòng ${roundNum} sẽ xóa lượt bốc thăm dở của Vòng ${drawState.roundNum}. Tiếp tục?`)) return;
+  resetDrawState(roundNum);
+  renderDrawTab();
+}
+
+function toggleDrawOption(key, checked) {
+  drawState[key] = !!checked;
+  renderDrawTab();
+}
+
+function toggleDrawSound() {
+  drawState.soundEnabled = !drawState.soundEnabled;
+  if (drawState.soundEnabled) playTickSound();
+  renderDrawTab();
+}
+
+function hasValidMatching(ids, playedSet) {
+  if (ids.length === 0) return true;
+  if (ids.length % 2 === 1) return false;
+  const u = ids[0];
+  for (let i = 1; i < ids.length; i++) {
+    const v = ids[i];
+    if (playedSet.has(pairKey(u, v))) continue;
+    const rest = ids.slice(1, i).concat(ids.slice(i + 1));
+    if (hasValidMatching(rest, playedSet)) return true;
+  }
+  return false;
+}
+
+function getDrawContext() {
+  // Sanitize any stale IDs if teams list changed
+  const validIds = new Set(state.teams.map(t => t.id));
+  if (drawState.byeTeamId !== null && !validIds.has(drawState.byeTeamId)) {
+    drawState.byeTeamId = null;
+  }
+  drawState.pairs = drawState.pairs.filter(p => validIds.has(p.teamA) && (p.teamB === null || validIds.has(p.teamB)));
+
+  const maxSwiss = Math.max(1, Number(state.settings.swissRounds) || 3);
+  if (drawState.roundNum > maxSwiss) drawState.roundNum = maxSwiss;
+  if (drawState.roundNum < 1) drawState.roundNum = 1;
+
+  const needsBye = state.teams.length % 2 === 1;
+  if (!needsBye) drawState.byeTeamId = null;
+  const totalPairs = Math.floor(state.teams.length / 2);
+
+  const usedIds = new Set();
+  if (drawState.byeTeamId !== null) usedIds.add(drawState.byeTeamId);
+  drawState.pairs.forEach(p => {
+    if (p.teamA !== null) usedIds.add(p.teamA);
+    if (p.teamB !== null) usedIds.add(p.teamB);
+  });
+
+  const remainingTeams = state.teams.filter(t => !usedIds.has(t.id));
+  const prevRounds = state.rounds.filter(r => r.number < drawState.roundNum && r.type === 'swiss');
+  const playedSet = getPlayedPairsSet(prevRounds, drawState.roundNum);
+  const prevStandings = computeStandings(state.teams, prevRounds, drawState.roundNum - 1);
+  const hadByeSet = new Set(prevStandings.filter(s => s.hadBye).map(s => s.id));
+
+  let step;
+  if (state.teams.length < 4) {
+    step = { kind: 'invalid' };
+  } else if (needsBye && drawState.byeTeamId === null) {
+    step = { kind: 'bye' };
+  } else if (drawState.pairs.length > 0 && drawState.pairs[drawState.pairs.length - 1].teamB === null) {
+    const idx = drawState.pairs.length - 1;
+    step = { kind: 'teamB', pairIdx: idx, teamA: drawState.pairs[idx].teamA };
+  } else if (drawState.pairs.length < totalPairs) {
+    step = { kind: 'teamA', pairIdx: drawState.pairs.length };
+  } else {
+    step = { kind: 'done' };
+  }
+
+  return { needsBye, totalPairs, usedIds, remainingTeams, prevRounds, playedSet, hadByeSet, prevStandings, step };
+}
+
+function getEligibleWheelTeams(ctx) {
+  const { step, remainingTeams, playedSet, hadByeSet } = ctx;
+  if (step.kind === 'invalid' || step.kind === 'done') {
+    return { eligible: [], excludedIds: new Set(), filterNote: '' };
+  }
+
+  if (step.kind === 'bye') {
+    if (drawState.roundNum > 1 && drawState.avoidRepeatBye) {
+      const fresh = remainingTeams.filter(t => !hadByeSet.has(t.id));
+      if (fresh.length > 0) {
+        const freshIds = new Set(fresh.map(t => t.id));
+        const excluded = new Set(remainingTeams.filter(t => !freshIds.has(t.id)).map(t => t.id));
+        return {
+          eligible: fresh,
+          excludedIds: excluded,
+          filterNote: excluded.size > 0 ? `Đã loại ${excluded.size} đội từng nhận BYE ở vòng trước.` : ''
+        };
+      }
+      return { eligible: remainingTeams, excludedIds: new Set(), filterNote: 'Tất cả đội đều đã từng BYE — mở lại toàn bộ.' };
+    }
+    return { eligible: remainingTeams, excludedIds: new Set(), filterNote: '' };
+  }
+
+  if (step.kind === 'teamA') {
+    return { eligible: remainingTeams, excludedIds: new Set(), filterNote: '' };
+  }
+
+  // step.kind === 'teamB'
+  if (drawState.roundNum > 1 && drawState.avoidRematch) {
+    const remIds = remainingTeams.map(t => t.id);
+    // Strict: no rematch with teamA AND remaining teams can still form a valid rematch-free matching
+    const strict = remainingTeams.filter(t => {
+      if (playedSet.has(pairKey(step.teamA, t.id))) return false;
+      const others = remIds.filter(id => id !== t.id);
+      return hasValidMatching(others, playedSet);
+    });
+    if (strict.length > 0) {
+      const okIds = new Set(strict.map(t => t.id));
+      const excluded = new Set(remainingTeams.filter(t => !okIds.has(t.id)).map(t => t.id));
+      return {
+        eligible: strict,
+        excludedIds: excluded,
+        filterNote: excluded.size > 0 ? `Đã lọc ${excluded.size} đội bị trùng đối thủ / gây kẹt ghép cặp vòng sau.` : ''
+      };
+    }
+
+    // Relaxed: just avoid direct rematch with teamA
+    const relaxed = remainingTeams.filter(t => !playedSet.has(pairKey(step.teamA, t.id)));
+    if (relaxed.length > 0) {
+      const okIds = new Set(relaxed.map(t => t.id));
+      const excluded = new Set(remainingTeams.filter(t => !okIds.has(t.id)).map(t => t.id));
+      return {
+        eligible: relaxed,
+        excludedIds: excluded,
+        filterNote: `Đã lọc ${excluded.size} đội đã gặp ở vòng trước.`
+      };
+    }
+
+    return {
+      eligible: remainingTeams,
+      excludedIds: new Set(),
+      filterNote: '⚠️ Không thể tránh tái đấu ở lượt này — đã mở lại tất cả đội còn lại.'
+    };
+  }
+
+  return { eligible: remainingTeams, excludedIds: new Set(), filterNote: '' };
+}
+
+function truncateLabel(text, maxLen) {
+  const s = String(text || '').trim();
+  if (s.length <= maxLen) return s;
+  return s.slice(0, maxLen - 1) + '…';
+}
+
+function drawWheelCanvas(teams, angle, isDone) {
+  const canvas = document.getElementById('drawWheelCanvas');
+  if (!canvas) return;
+  const wrap = canvas.parentElement;
+  const cssSize = Math.max(240, Math.min(440, (wrap && wrap.clientWidth) ? wrap.clientWidth : 400));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(cssSize * dpr) || canvas.height !== Math.round(cssSize * dpr)) {
+    canvas.width = Math.round(cssSize * dpr);
+    canvas.height = Math.round(cssSize * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssSize, cssSize);
+
+  const cx = cssSize / 2;
+  const cy = cssSize / 2;
+  const outerR = cssSize / 2 - 4;
+  const rimWidth = 14;
+  const wheelR = outerR - rimWidth;
+
+  // Outer navy rim
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fillStyle = '#0b2d6b';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.stroke();
+
+  // Decorative bulbs around rim
+  const bulbCount = 24;
+  for (let i = 0; i < bulbCount; i++) {
+    const a = (i / bulbCount) * Math.PI * 2 + angle * 0.25;
+    const bx = cx + Math.cos(a) * (outerR - rimWidth / 2);
+    const by = cy + Math.sin(a) * (outerR - rimWidth / 2);
+    ctx.beginPath();
+    ctx.arc(bx, by, 3, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#ffffff';
+    ctx.fill();
+  }
+
+  if (!teams || teams.length === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, wheelR);
+    if (isDone) {
+      grad.addColorStop(0, '#dcfce7');
+      grad.addColorStop(1, '#16a34a');
+    } else {
+      grad.addColorStop(0, '#f1f5f9');
+      grad.addColorStop(1, '#cbd5e1');
+    }
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.fillStyle = isDone ? '#14532d' : '#475569';
+    ctx.font = `900 ${Math.round(cssSize * 0.055)}px "Segoe UI", Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isDone ? '✓ ĐÃ BỐC ĐỦ CẶP' : 'Chưa đủ đội', cx, cy - wheelR * 0.42);
+    ctx.font = `700 ${Math.round(cssSize * 0.036)}px "Segoe UI", Arial, sans-serif`;
+    ctx.fillText(isDone ? 'Bấm Áp dụng lịch bên phải →' : 'Cần tối thiểu 4 đội', cx, cy + wheelR * 0.42);
+    return;
+  }
+
+  const n = teams.length;
+  const sliceAngle = (Math.PI * 2) / n;
+  const fontSize = n <= 4 ? 14 : n <= 8 ? 13 : n <= 12 ? 12 : 11;
+  const maxChars = n <= 6 ? 18 : n <= 10 ? 16 : 14;
+
+  for (let i = 0; i < n; i++) {
+    const start = angle + i * sliceAngle;
+    const end = start + sliceAngle;
+    const color = WHEEL_COLORS[i % WHEEL_COLORS.length];
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, wheelR, start, end);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.stroke();
+
+    // Label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 ${fontSize}px "Segoe UI", Arial, sans-serif`;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(truncateLabel(teams[i].name, maxChars), wheelR - 14, 0);
+    ctx.restore();
+  }
+
+  // Subtle center ring border
+  ctx.beginPath();
+  ctx.arc(cx, cy, Math.max(40, cssSize * 0.11), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(11, 45, 107, 0.28)';
+  ctx.fill();
+}
+
+function renderDrawTab() {
+  const ctx = getDrawContext();
+  const { eligible, excludedIds, filterNote } = getEligibleWheelTeams(ctx);
+  if (!drawState.spinning) {
+    drawState.wheelTeams = eligible;
+  }
+
+  // Round selector pills
+  const maxSwiss = Math.max(1, Number(state.settings.swissRounds) || 3);
+  const pillsEl = document.getElementById('drawRoundTabs');
+  if (pillsEl) {
+    let pillsHtml = '';
+    for (let r = 1; r <= maxSwiss; r++) {
+      const unlocked = r === 1 || state.rounds.some(x => x.number === r - 1);
+      const exists = state.rounds.some(x => x.number === r);
+      const activeCls = drawState.roundNum === r ? 'active' : '';
+      const lockCls = !unlocked ? 'locked' : '';
+      const tag = exists ? ' • Đã có lịch' : '';
+      pillsHtml += `<button class="draw-round-pill ${activeCls} ${lockCls}" onclick="selectDrawRound(${r})">Vòng ${r}${tag}</button>`;
+    }
+    pillsEl.innerHTML = pillsHtml;
+  }
+
+  // Checkboxes & sound
+  const cbRematch = document.getElementById('drawAvoidRematch');
+  const cbBye = document.getElementById('drawAvoidRepeatBye');
+  const soundBtn = document.getElementById('drawSoundBtn');
+  if (cbRematch) cbRematch.checked = drawState.avoidRematch;
+  if (cbBye) cbBye.checked = drawState.avoidRepeatBye;
+  if (soundBtn) soundBtn.textContent = drawState.soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+
+  // Stage banner
+  const banner = document.getElementById('drawStageBanner');
+  if (banner) {
+    banner.className = 'draw-banner';
+    const { step } = ctx;
+    if (step.kind === 'invalid') {
+      banner.classList.add('is-warn');
+      banner.innerHTML = `⚠️ Cần tối thiểu 4 đội để bốc thăm!<span class="sub-txt">Hãy qua tab ① Thiết lập để thêm đội trước.</span>`;
+    } else if (step.kind === 'bye') {
+      banner.classList.add('is-bye');
+      banner.innerHTML = `⭐ LƯỢT QUAY: CHỌN ĐỘI NHẬN <u>BYE</u> VÒNG ${drawState.roundNum}<span class="sub-txt">Số đội lẻ (${state.teams.length} đội) — 1 đội được miễn đấu &amp; cộng +1 Thắng${filterNote ? ` • ${filterNote}` : ''}</span>`;
+    } else if (step.kind === 'teamA') {
+      banner.classList.add('is-pair');
+      banner.innerHTML = `🎯 LƯỢT QUAY: CẶP ${step.pairIdx + 1} — CHỌN <u>ĐỘI A</u><span class="sub-txt">Còn ${ctx.remainingTeams.length} đội trên vòng quay</span>`;
+    } else if (step.kind === 'teamB') {
+      banner.classList.add('is-pair');
+      const teamAName = teamById(step.teamA).name;
+      banner.innerHTML = `⚔️ LƯỢT QUAY: CẶP ${step.pairIdx + 1} — ĐỐI THỦ CỦA <u>${escapeHtml(teamAName)}</u><span class="sub-txt">Trên vòng quay: ${eligible.length}/${ctx.remainingTeams.length} đội hợp lệ${filterNote ? ` • ${filterNote}` : ''}</span>`;
+    } else {
+      banner.classList.add('is-done');
+      banner.innerHTML = `🎉 ĐÃ BỐC THĂM ĐỦ ${ctx.totalPairs} CẶP${ctx.needsBye ? ' + 1 BYE' : ''} VÒNG ${drawState.roundNum}!<span class="sub-txt">Kiểm tra danh sách bên phải và bấm Áp dụng vào giải đấu.</span>`;
+    }
+  }
+
+  // Wheel canvas
+  drawWheelCanvas(drawState.wheelTeams, drawState.angle, ctx.step.kind === 'done');
+
+  // Result pop
+  const popEl = document.getElementById('drawResultPop');
+  if (popEl) {
+    popEl.className = 'draw-result-pop';
+    if (drawState.lastResult) {
+      popEl.classList.add(drawState.lastResult.isBye ? 'show-bye' : 'show-pop');
+      popEl.innerHTML = drawState.lastResult.text;
+    } else if (ctx.step.kind === 'done') {
+      popEl.classList.add('show-pop');
+      popEl.innerHTML = `✅ Hoàn tất bốc thăm Vòng ${drawState.roundNum}!`;
+    } else {
+      popEl.innerHTML = `Bấm <b>QUAY</b> ở giữa vòng tròn hoặc nút bên dưới để bốc thăm!`;
+    }
+  }
+
+  // Control buttons
+  const canSpin = !drawState.spinning && !drawState.autoRunning && ctx.step.kind !== 'done' && ctx.step.kind !== 'invalid' && eligible.length > 0;
+  const centerBtn = document.getElementById('wheelCenterBtn');
+  const spinBtn = document.getElementById('drawSpinBtn');
+  const quickPairBtn = document.getElementById('drawAutoPairBtn');
+  const autoAllBtn = document.getElementById('drawAutoAllBtn');
+  const undoBtn = document.getElementById('drawUndoBtn');
+  const resetBtn = document.getElementById('drawResetBtn');
+
+  if (centerBtn) {
+    centerBtn.disabled = !canSpin;
+    centerBtn.textContent = drawState.spinning ? 'ĐANG\nQUAY...' : ctx.step.kind === 'done' ? 'XONG!' : 'QUAY';
+  }
+  if (spinBtn) {
+    spinBtn.disabled = !canSpin;
+    spinBtn.textContent = ctx.step.kind === 'bye' ? '🎡 Quay chọn BYE'
+      : ctx.step.kind === 'teamA' ? `🎡 Quay Cặp ${ctx.step.pairIdx + 1} (Đội A)`
+      : ctx.step.kind === 'teamB' ? `🎡 Quay Cặp ${ctx.step.pairIdx + 1} (Đội B)`
+      : '✓ Đã quay xong';
+  }
+  if (quickPairBtn) {
+    quickPairBtn.disabled = !canSpin || ctx.step.kind === 'bye';
+  }
+  if (autoAllBtn) {
+    if (drawState.autoRunning) {
+      autoAllBtn.disabled = false;
+      autoAllBtn.textContent = '⏹ Dừng quay tự động';
+    } else {
+      autoAllBtn.disabled = !canSpin;
+      autoAllBtn.textContent = '⏩ Tự động quay hết';
+    }
+  }
+  if (undoBtn) undoBtn.disabled = drawState.spinning || drawState.autoRunning || drawState.history.length === 0;
+  if (resetBtn) resetBtn.disabled = drawState.spinning || drawState.autoRunning || !hasDrawProgress();
+
+  // Right column: summary, BYE, pairs
+  const sumHdr = document.getElementById('drawSummaryHeader');
+  if (sumHdr) sumHdr.textContent = `🎯 Kết quả bốc thăm Vòng ${drawState.roundNum}`;
+
+  const progEl = document.getElementById('drawProgressText');
+  const fullPairsCount = drawState.pairs.filter(p => p.teamB !== null).length;
+  if (progEl) {
+    progEl.textContent = `${fullPairsCount}/${ctx.totalPairs} cặp${ctx.needsBye ? ` • BYE: ${drawState.byeTeamId !== null ? '✓' : 'Chưa quay'}` : ''}`;
+  }
+
+  const byeEl = document.getElementById('drawByeSlot');
+  if (byeEl) {
+    if (ctx.needsBye) {
+      const cls = ctx.step.kind === 'bye' ? 'active' : drawState.byeTeamId !== null ? 'done' : '';
+      const valTxt = drawState.byeTeamId !== null
+        ? `<b>${escapeHtml(teamById(drawState.byeTeamId).name)}</b>`
+        : `<span style="font-style:italic; opacity:0.8;">Chờ quay chọn đội miễn đấu...</span>`;
+      byeEl.innerHTML = `
+        <div class="draw-bye-slot ${cls}">
+          <span>⭐ BYE Vòng ${drawState.roundNum} (+1 Thắng): ${valTxt}</span>
+          ${drawState.byeTeamId !== null ? `<span class="mc-status st-done">Đã chọn</span>` : `<span class="mc-status st-wait">Đang chờ</span>`}
+        </div>
+      `;
+    } else {
+      byeEl.innerHTML = '';
+    }
+  }
+
+  const pairsEl = document.getElementById('drawPairsList');
+  if (pairsEl) {
+    const courts = Math.max(1, Number(state.settings.courts) || 3);
+    let html = '';
+    for (let i = 0; i < ctx.totalPairs; i++) {
+      const p = drawState.pairs[i];
+      const slot = Math.floor(i / courts) + 1;
+      const court = (i % courts) + 1;
+      const isActive = (ctx.step.kind === 'teamA' && ctx.step.pairIdx === i) || (ctx.step.kind === 'teamB' && ctx.step.pairIdx === i);
+      const isDone = p && p.teamB !== null;
+      const cls = isDone ? 'done' : isActive ? 'active' : 'empty';
+      const boxA = p
+        ? `<div class="draw-team-box" title="${escapeAttr(teamById(p.teamA).name)}">${escapeHtml(teamById(p.teamA).name)}</div>`
+        : `<div class="draw-team-box placeholder ${ctx.step.kind === 'teamA' && ctx.step.pairIdx === i ? 'target' : ''}">${ctx.step.kind === 'teamA' && ctx.step.pairIdx === i ? '🎯 Đang quay...' : 'Chờ Đội A'}</div>`;
+      const boxB = p && p.teamB !== null
+        ? `<div class="draw-team-box" title="${escapeAttr(teamById(p.teamB).name)}">${escapeHtml(teamById(p.teamB).name)}</div>`
+        : `<div class="draw-team-box placeholder ${ctx.step.kind === 'teamB' && ctx.step.pairIdx === i ? 'target' : ''}">${ctx.step.kind === 'teamB' && ctx.step.pairIdx === i ? '🎯 Đang quay...' : 'Chờ Đội B'}</div>`;
+      const isRematch = isDone && ctx.playedSet.has(pairKey(p.teamA, p.teamB));
+      const tagText = drawState.roundNum === 1 ? `Cặp ${i + 1} • S${court} • L${slot}` : `Cặp ${i + 1}`;
+      html += `
+        <div class="draw-pair-item ${cls}">
+          <span class="draw-pair-idx">${tagText}</span>
+          ${boxA}
+          <span class="vs-mini" style="font-weight:900; color:#94a3b8; font-size:11.5px; text-align:center;">VS</span>
+          ${boxB}
+          ${isRematch ? `<div class="draw-pair-rematch">⚠️ Lưu ý: Cặp này đã từng gặp nhau ở vòng trước</div>` : ''}
+        </div>
+      `;
+    }
+    pairsEl.innerHTML = html || `<div class="note-muted" style="text-align:center; padding:14px;">Chưa đủ đội để tạo cặp đấu.</div>`;
+  }
+
+  // Apply bar
+  const applyEl = document.getElementById('drawApplyBar');
+  if (applyEl) {
+    const ready = ctx.step.kind === 'done' && !drawState.spinning;
+    if (drawState.roundNum === 1) {
+      applyEl.innerHTML = `
+        <button class="btn btn-green" ${ready ? '' : 'disabled'} onclick="applyDrawToTournament(true)">✅ Áp dụng &amp; Bắt đầu giải</button>
+        <button class="btn btn-outline btn-sm" ${ready ? '' : 'disabled'} onclick="applyDrawToTournament(false)">💾 Lưu vào Thiết lập V1</button>
+      `;
+    } else {
+      applyEl.innerHTML = `
+        <button class="btn btn-green" ${ready ? '' : 'disabled'} onclick="applyDrawToTournament(true)">✅ Tạo lịch Vòng ${drawState.roundNum} &amp; Sang nhập tỉ số</button>
+      `;
+    }
+  }
+
+  // Pool chips
+  const poolEl = document.getElementById('drawPoolWrap');
+  if (poolEl) {
+    if (ctx.remainingTeams.length === 0) {
+      poolEl.innerHTML = `<div class="note-muted">🎉 Tất cả ${state.teams.length} đội đã được xếp vào cặp${ctx.needsBye ? ' hoặc BYE' : ''}.</div>`;
+    } else {
+      const chips = ctx.remainingTeams.map(t => {
+        const dim = excludedIds.has(t.id);
+        return `<span class="pool-chip ${dim ? 'dimmed' : ''}" title="${dim ? 'Tạm lọc theo quy tắc tránh tái đấu / lặp BYE' : 'Có mặt trên vòng quay lượt này'}">${escapeHtml(t.name)}</span>`;
+      }).join('');
+      poolEl.innerHTML = `
+        <div class="draw-pool-title">
+          <span>👥 Đội chưa bốc (${ctx.remainingTeams.length})</span>
+          ${excludedIds.size > 0 ? `<span style="color:#b45309; font-weight:700;">Gạch ngang = tạm lọc lượt này</span>` : ''}
+        </div>
+        <div class="draw-pool-chips">${chips}</div>
+      `;
+    }
+  }
+}
+
+function pushDrawHistory() {
+  drawState.history.push({
+    byeTeamId: drawState.byeTeamId,
+    pairs: drawState.pairs.map(p => ({ teamA: p.teamA, teamB: p.teamB })),
+    lastResult: drawState.lastResult ? { ...drawState.lastResult } : null
+  });
+}
+
+function commitDrawWinner(step, team) {
+  if (step.kind === 'bye') {
+    drawState.byeTeamId = team.id;
+    drawState.lastResult = {
+      text: `⭐ Đội nhận BYE Vòng ${drawState.roundNum}: <b>${escapeHtml(team.name)}</b> (+1 Thắng)`,
+      isBye: true
+    };
+  } else if (step.kind === 'teamA') {
+    drawState.pairs.push({ teamA: team.id, teamB: null });
+    drawState.lastResult = {
+      text: `🎯 Cặp ${step.pairIdx + 1} — Đội A: <b>${escapeHtml(team.name)}</b>`,
+      isBye: false
+    };
+  } else if (step.kind === 'teamB') {
+    drawState.pairs[step.pairIdx].teamB = team.id;
+    const tA = teamById(step.teamA);
+    drawState.lastResult = {
+      text: `⚔️ Cặp ${step.pairIdx + 1}: <b>${escapeHtml(tA.name)}</b> vs <b>${escapeHtml(team.name)}</b>`,
+      isBye: false
+    };
+  }
+}
+
+function spinDrawWheel(fastMode, onDone) {
+  if (drawState.spinning) return;
+  const ctx = getDrawContext();
+  const { eligible } = getEligibleWheelTeams(ctx);
+  if (ctx.step.kind === 'invalid' || ctx.step.kind === 'done' || eligible.length === 0) {
+    drawState.autoRunning = false;
+    renderDrawTab();
+    return;
+  }
+
+  ensureDrawAudio();
+  pushDrawHistory();
+  drawState.spinning = true;
+  drawState.wheelTeams = eligible.slice();
+  drawState.lastResult = null;
+
+  const n = drawState.wheelTeams.length;
+  const sliceAngle = (Math.PI * 2) / n;
+  const targetIdx = Math.floor(Math.random() * n);
+  const winner = drawState.wheelTeams[targetIdx];
+
+  // Pointer sits at -Math.PI / 2 (12 o'clock)
+  const randOffset = 0.18 + Math.random() * 0.64;
+  const desiredMod = ((-Math.PI / 2) - (targetIdx + randOffset) * sliceAngle) % (Math.PI * 2);
+  const curAngle = drawState.angle;
+  const curMod = curAngle % (Math.PI * 2);
+  let delta = desiredMod - curMod;
+  while (delta < 0) delta += Math.PI * 2;
+  const extraTurns = fastMode ? (2 + Math.floor(Math.random() * 2)) : (5 + Math.floor(Math.random() * 3));
+  const totalDelta = extraTurns * Math.PI * 2 + delta;
+  const startAngle = curAngle;
+  const duration = fastMode ? 850 : 3500;
+  const startTime = performance.now();
+
+  let lastPointerIdx = -1;
+  renderDrawTab();
+
+  function frame(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 4);
+    const angle = startAngle + totalDelta * eased;
+    drawState.angle = angle;
+    drawWheelCanvas(drawState.wheelTeams, angle, false);
+
+    // Tick sound on slice transition
+    const rel = (((-Math.PI / 2) - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const ptrIdx = Math.floor(rel / sliceAngle) % n;
+    if (ptrIdx !== lastPointerIdx) {
+      if (lastPointerIdx !== -1 && !fastMode) playTickSound();
+      lastPointerIdx = ptrIdx;
+    }
+
+    if (t < 1) {
+      drawState.animId = requestAnimationFrame(frame);
+    } else {
+      drawState.animId = null;
+      drawState.spinning = false;
+      commitDrawWinner(ctx.step, winner);
+      playWinSound(ctx.step.kind === 'bye');
+      renderDrawTab();
+      if (typeof onDone === 'function') onDone(winner, ctx.step);
+    }
+  }
+
+  drawState.animId = requestAnimationFrame(frame);
+}
+
+function spinQuickPair() {
+  if (drawState.spinning || drawState.autoRunning) return;
+  const ctx = getDrawContext();
+  if (ctx.step.kind === 'done' || ctx.step.kind === 'invalid') return;
+  if (ctx.step.kind === 'teamA') {
+    drawState.autoRunning = true;
+    spinDrawWheel(true, () => {
+      drawState.autoTimer = setTimeout(() => {
+        if (!drawState.autoRunning) { renderDrawTab(); return; }
+        spinDrawWheel(true, () => {
+          drawState.autoRunning = false;
+          renderDrawTab();
+        });
+      }, 280);
+    });
+  } else {
+    spinDrawWheel(true);
+  }
+}
+
+function autoSpinRemaining() {
+  if (drawState.autoRunning) {
+    drawState.autoRunning = false;
+    if (drawState.autoTimer) {
+      clearTimeout(drawState.autoTimer);
+      drawState.autoTimer = null;
+    }
+    renderDrawTab();
+    showToast('Đã dừng quay tự động!');
+    return;
+  }
+  if (drawState.spinning) return;
+  const ctx = getDrawContext();
+  if (ctx.step.kind === 'done' || ctx.step.kind === 'invalid') return;
+
+  drawState.autoRunning = true;
+  function nextStep() {
+    if (!drawState.autoRunning) { renderDrawTab(); return; }
+    const curCtx = getDrawContext();
+    if (curCtx.step.kind === 'done' || curCtx.step.kind === 'invalid') {
+      drawState.autoRunning = false;
+      renderDrawTab();
+      showToast(`🎉 Đã quay xong toàn bộ Vòng ${drawState.roundNum}!`);
+      return;
+    }
+    spinDrawWheel(true, () => {
+      if (!drawState.autoRunning) { renderDrawTab(); return; }
+      drawState.autoTimer = setTimeout(nextStep, 220);
+    });
+  }
+  nextStep();
+}
+
+function undoDrawStep() {
+  if (drawState.spinning || drawState.autoRunning) return;
+  if (drawState.history.length === 0) return;
+  const prev = drawState.history.pop();
+  drawState.byeTeamId = prev.byeTeamId;
+  drawState.pairs = prev.pairs;
+  drawState.lastResult = prev.lastResult;
+  renderDrawTab();
+  showToast('Đã hoàn tác lượt quay gần nhất!');
+}
+
+function confirmResetDraw() {
+  if (drawState.spinning || drawState.autoRunning) return;
+  if (!hasDrawProgress()) return;
+  if (!confirm(`Xóa toàn bộ kết quả bốc thăm Vòng ${drawState.roundNum} để quay lại từ đầu?`)) return;
+  resetDrawState(drawState.roundNum);
+  renderDrawTab();
+  showToast(`Đã làm mới lượt bốc thăm Vòng ${drawState.roundNum}!`);
+}
+
+function applyDrawToTournament(startNow) {
+  const ctx = getDrawContext();
+  if (ctx.step.kind !== 'done') {
+    showToast('Vui lòng quay đủ tất cả các cặp trước khi áp dụng!', true);
+    return;
+  }
+
+  const rNum = drawState.roundNum;
+  if (rNum === 1) {
+    state.r1Draft = drawState.pairs.map(p => ({ teamA: p.teamA, teamB: p.teamB }));
+    state.r1Bye = ctx.needsBye ? drawState.byeTeamId : null;
+    if (!startNow) {
+      saveState();
+      renderAll();
+      showToast('Đã lưu kết quả bốc thăm vào Thiết lập Vòng 1!');
+      return;
+    }
+    if (state.rounds.length > 0 && !confirm('Giải đã có dữ liệu thi đấu. Tạo lại từ đầu theo kết quả bốc thăm Vòng 1 này?')) return;
+    const courts = Math.max(1, Number(state.settings.courts) || 3);
+    const r1Matches = state.r1Draft.map((p, idx) => {
+      const slot = Math.floor(idx / courts) + 1;
+      const court = (idx % courts) + 1;
+      return {
+        id: `R1-M${idx + 1}`,
+        number: idx + 1,
+        round: 1,
+        slot,
+        court,
+        time: getSlotTime(1, slot),
+        teamA: p.teamA,
+        teamB: p.teamB,
+        scoreA: '',
+        scoreB: '',
+        label: ''
+      };
+    });
+    state.rounds = [{ number: 1, type: 'swiss', byeTeamId: state.r1Bye, matches: r1Matches }];
+    state.activeRound = 1;
+    state.activeTab = 'matches';
+    saveState();
+    renderAll();
+    showToast(state.r1Bye ? '🎉 Đã bắt đầu giải với kết quả bốc thăm Vòng 1 (+1 BYE)!' : '🎉 Đã bắt đầu giải với kết quả bốc thăm Vòng 1!');
+    return;
+  }
+
+  // Round 2+
+  if (state.rounds.some(r => r.number >= rNum)) {
+    if (!confirm(`Vòng ${rNum} (hoặc vòng sau) đã có dữ liệu. Thay thế bằng kết quả bốc thăm mới?`)) return;
+  }
+  const prevRounds = state.rounds.filter(r => r.number < rNum && r.type === 'swiss');
+  const prevStandings = computeStandings(state.teams, prevRounds, rNum - 1);
+  const standingsMap = new Map(prevStandings.map(s => [s.id, s]));
+  const prevRound = prevRounds[prevRounds.length - 1] || null;
+  const playedSet = getPlayedPairsSet(prevRounds, rNum);
+  const hadRematch = drawState.pairs.some(p => playedSet.has(pairKey(p.teamA, p.teamB)));
+
+  // Filter out rounds >= rNum before computing match numbering inside assignCourtsAndSlots
+  state.rounds = state.rounds.filter(r => r.number < rNum);
+  const matches = assignCourtsAndSlots(drawState.pairs, rNum, prevRound, standingsMap);
+  const newRound = {
+    number: rNum,
+    type: 'swiss',
+    byeTeamId: ctx.needsBye ? drawState.byeTeamId : null,
+    hadRematch,
+    matches
+  };
+  state.rounds.push(newRound);
+  state.activeRound = rNum;
+  state.activeTab = 'matches';
+  saveState();
+  renderAll();
+  showToast(`🎉 Đã tạo lịch Vòng ${rNum} từ vòng quay bốc thăm (${matches.length} trận)!`);
+}
+
+window.addEventListener('resize', () => {
+  if (state.activeTab === 'draw' && !drawState.spinning) {
+    const ctx = getDrawContext();
+    drawWheelCanvas(drawState.wheelTeams, drawState.angle, ctx.step.kind === 'done');
+  }
+});
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
